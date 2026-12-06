@@ -3,11 +3,119 @@
 #include <stdlib.h>
 #include <string.h>
 #include <dos.h>
-#include <dir.h>
+#ifdef __WATCOMC__
+    #include <direct.h>
+    #include <graph.h>
+#else
+    #include <dir.h>
+#endif
 #include <ctype.h>
 
 #define true 1
 #define false 0
+
+
+
+
+
+
+
+#ifdef __WATCOMC__
+
+#define  _NOCURSOR      0x2000
+#define  _SOLIDCURSOR   0x0007
+#define  _NORMALCURSOR  0x0607
+
+#define  C80  3
+
+#define peekb(segment, offset) (*((unsigned char __far *)MK_FP((segment), (offset))))
+#define pokeb(segment, offset, val) (*((unsigned char __far *)MK_FP((segment), (offset))) = (unsigned char)(val))
+
+enum COLORS {
+    BLACK,          /* 0 */
+    BLUE,           /* 1 */
+    GREEN,          /* 2 */
+    CYAN,           /* 3 */
+    RED,            /* 4 */
+    MAGENTA,        /* 5 */
+    BROWN,          /* 6 */
+    LIGHTGRAY,      /* 7 */
+    DARKGRAY,       /* 8 */
+    LIGHTBLUE,      /* 9 */
+    LIGHTGREEN,     /* 10 */
+    LIGHTCYAN,      /* 11 */
+    LIGHTRED,       /* 12 */
+    LIGHTMAGENTA,   /* 13 */
+    YELLOW,         /* 14 */
+    WHITE           /* 15 */
+};
+
+
+
+void _setcursortype(int n) {
+    _settextcursor(n);
+}
+
+void clrscr() {
+    _clearscreen(_GCLEARSCREEN);
+}
+
+// Watcom defines 'cputs()', which outputs the text, but ignores the color
+// attributes. _outtext() prints text with color attributes.
+int cputs(const char* str) {
+    _outtext(str);
+    return 0;
+}
+
+void disable() {
+    _disable();
+}
+
+void enable() {
+    _enable();
+}
+
+void gotoxy(col, line) {
+    _settextposition(line, col);
+}
+
+unsigned char peek(int segment, int offset) {
+    return *(unsigned char __far *)MK_FP(segment, offset);
+}
+
+// Watcom defines 'putch()', which outputs the char, but ignores the color
+// attributes. _outtext() prints text with color attributes.
+int putch(int ch) {
+    char s[2] = {'\0', '\0' };
+    s[0] = ch;
+    _outtext(s);
+    return 0;
+}
+
+void textbackground(enum COLORS colr) {
+    _setbkcolor(colr);
+}
+
+void textcolor(enum COLORS colr) {
+    _settextcolor(colr);
+}
+
+void textmode(int n) {
+    if (n == C80) {
+        _setvideomode(_TEXTC80);
+    } else {
+        printf("Unhandled value (%d) for textmode().\n", n);
+    }
+}
+
+
+#endif
+
+
+
+
+
+
 
 void abortMsg(char *msg);
 
